@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crime Information Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Auth Pages */
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 80vh;
+        }
+
+        .auth-box {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .auth-box h2 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+            width: 100%;
+            padding: 15px;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #f093fb;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #e07be0;
+            transform: translateY(-2px);
+        }
+
+        .auth-link {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+        }
+
+        .auth-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .auth-link a:hover {
+            text-decoration: underline;
+        }
+
+        /* Header */
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 2em;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* Dashboard Cards */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+
+        .card-icon.red {
+            background: #fee;
+            color: #e53e3e;
+        }
+
+        .card-icon.blue {
+            background: #e6f7ff;
+            color: #1890ff;
+        }
+
+        .card-icon.green {
+            background: #e6ffe6;
+            color: #52c41a;
+        }
+
+        .card-icon.orange {
+            background: #fff7e6;
+            color: #fa8c16;
+        }
+
+        .card h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .card-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+            margin: 10px 0;
+        }
+
+        .card p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        /* Main Section */
+        .main-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .section-header h2 {
+            color: #333;
+            font-size: 1.5em;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            flex: 1;
+            max-width: 500px;
+        }
+
+        .search-bar input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border 0.3s ease;
+        }
+
+        .search-bar input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        /* Table */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        thead {
+            background: #f8f9fa;
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            color: #555;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status.pending {
+            background: #fff7e6;
+            color: #fa8c16;
+        }
+
+        .status.investigating {
+            background: #e6f7ff;
+            color: #1890ff;
+        }
+
+        .status.solved {
+            background: #e6ffe6;
+            color: #52c41a;
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            margin: 0 3px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: opacity 0.3s ease;
+        }
+
+        .action-btn:hover {
+            opacity: 0.8;
+        }
+
+        .action-btn.view {
+            background: #1890ff;
+            color: white;
+        }
+
+        .action-btn.edit {
+            background: #52c41a;
+            color: white;
+        }
+
+        .action-btn.delete {
+            background: #e53e3e;
+            color: white;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .close-btn {
+            cursor: pointer;
+            font-size: 28px;
+            color: #999;
+            transition: color 0.3s ease;
+        }
+
+        .close-btn:hover {
+            color: #333;
+        }
+
+        .detail-row {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .detail-value {
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.5em;
+            }
+
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .search-bar {
+                flex-direction: column;
+                max-width: 100%;
+            }
+
+            table {
+                font-size: 14px;
+            }
+
+            th, td {
+                padding: 10px 8px;
+            }
+
+            .main-section {
+                padding: 20px;
+            }
+
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- Home Page -->
+    <div id="homePage" class="page active">
+        <div class="auth-container">
+            <div class="auth-box">
+                <h2>🚔 Crime Information Management System</h2>
+                <p style="text-align: center; color: #666; margin-bottom: 30px;">
+                    Welcome to the Crime Information Management System. Please login or register to continue.
+                </p>
+                <button class="btn btn-primary" onclick="showPage('loginPage')" style="margin-bottom: 15px;">Login</button>
+                <button class="btn btn-secondary" onclick="showPage('registerPage')" style="width: 100%; padding: 15px;">Register</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Page -->
+    <div id="registerPage" class="page">
+        <div class="auth-container">
+            <div class="auth-box">
+                <h2>Create Account</h2>
+                <form onsubmit="register(event)">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="regName" placeholder="Enter your full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="regEmail" placeholder="Enter your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="tel" id="regPhone" placeholder="Enter your phone number" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="regPassword" placeholder="Create a password" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Confirm Password</label>
+                        <input type="password" id="regConfirmPassword" placeholder="Confirm your password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Register</button>
+                </form>
+                <div class="auth-link">
+                    Already have an account? <a href="#" onclick="showPage('loginPage'); return false;">Login here</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Page -->
+    <div id="loginPage" class="page">
+        <div class="auth-container">
+            <div class="auth-box">
+                <h2>Login</h2>
+                <form onsubmit="login(event)">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="loginEmail" placeholder="Enter your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="loginPassword" placeholder="Enter your password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Login</button>
+                </form>
+                <div class="auth-link">
+                    Don't have an account? <a href="#" onclick="showPage('registerPage'); return false;">Register here</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Page -->
+    <div id="dashboardPage" class="page">
+        <header>
+            <div class="header-content">
+                <h1>🚔 CIMS Dashboard</h1>
+                <div class="nav-buttons">
+                    <button class="btn btn-primary" onclick="openModal('reportModal')">+ Report Crime</button>
+                    <button class="btn btn-secondary" onclick="showPage('dashboardPage')">Dashboard</button>
+                    <button class="btn btn-secondary" onclick="showPage('reportsPage')">Reports</button>
+                    <button class="btn btn-secondary" onclick="logout()">Logout</button>
+                </div>
+            </div>
+        </header>
+
+        <div class="dashboard">
+            <div class="card" onclick="filterByStatus('all')">
+                <div class="card-icon red">⚠</div>
+                <h3>Total Cases</h3>
+                <div class="card-number" id="totalCases">0</div>
+                <p>Registered this month</p>
+            </div>
+            <div class="card" onclick="filterByStatus('investigating')">
+                <div class="card-icon blue">🔍</div>
+                <h3>Under Investigation</h3>
+                <div class="card-number" id="investigating">0</div>
+                <p>Active cases</p>
+            </div>
+            <div class="card" onclick="filterByStatus('solved')">
+                <div class="card-icon green">✓</div>
+                <h3>Solved Cases</h3>
+                <div class="card-number" id="solved">0</div>
+                <p>Successfully resolved</p>
+            </div>
+            <div class="card" onclick="filterByStatus('pending')">
+                <div class="card-icon orange">⏳</div>
+                <h3>Pending</h3>
+                <div class="card-number" id="pending">0</div>
+                <p>Awaiting assignment</p>
+            </div>
+        </div>
+
+        <div class="main-section">
+            <div class="section-header">
+                <h2>Recent Crime Reports</h2>
+                <div class="search-bar">
+                    <input type="text" id="searchInput" placeholder="Search by case ID, type, or location..." onkeyup="searchTable()">
+                    <button class="btn btn-primary" onclick="searchTable()">Search</button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table id="crimeTable">
+                    <thead>
+                    <tr>
+                        <th>Case ID</th>
+                        <th>Crime Type</th>
+                        <th>Location</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody id="crimeTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reports Page -->
+    <div id="reportsPage" class="page">
+        <header>
+            <div class="header-content">
+                <h1>🚔 Crime Reports</h1>
+                <div class="nav-buttons">
+                    <button class="btn btn-primary" onclick="openModal('reportModal')">+ Report Crime</button>
+                    <button class="btn btn-secondary" onclick="showPage('dashboardPage')">Dashboard</button>
+                    <button class="btn btn-secondary" onclick="showPage('reportsPage')">Reports</button>
+                    <button class="btn btn-secondary" onclick="logout()">Logout</button>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-section">
+            <h2 style="margin-bottom: 20px;">All Crime Reports</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Case ID</th>
+                        <th>Crime Type</th>
+                        <th>Location</th>
+                        <th>Date</th>
+                        <th>Reporter</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody id="reportsTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Report Crime Modal -->
+<div class="modal" id="reportModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Report New Crime</h2>
+            <span class="close-btn" onclick="closeModal('reportModal')">&times;</span>
+        </div>
+        <form id="crimeForm" onsubmit="submitReport(event)">
+            <div class="form-group">
+                <label>Crime Type</label>
+                <select id="crimeType" required>
+                    <option value="">Select Crime Type</option>
+                    <option value="Theft">Theft</option>
+                    <option value="Burglary">Burglary</option>
+                    <option value="Assault">Assault</option>
+                    <option value="Robbery">Robbery</option>
+                    <option value="Vandalism">Vandalism</option>
+                    <option value="Fraud">Fraud</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Location</label>
+                <input type="text" id="crimeLocation" placeholder="Enter location" required>
+            </div>
+            <div class="form-group">
+                <label>Date & Time</label>
+                <input type="datetime-local" id="crimeDateTime" required>
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea id="crimeDescription" placeholder="Provide detailed description of the incident..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Submit Report</button>
+        </form>
+    </div>
+</div>
+
+<!-- View Crime Modal -->
+<div class="modal" id="viewModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Crime Details</h2>
+            <span class="close-btn" onclick="closeModal('viewModal')">&times;</span>
+        </div>
+        <div id="viewContent"></div>
+    </div>
+</div>
+
+<!-- Edit Crime Modal -->
+<div class="modal" id="editModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Edit Crime Report</h2>
+            <span class="close-btn" onclick="closeModal('editModal')">&times;</span>
+        </div>
+        <form id="editForm" onsubmit="updateReport(event)">
+            <input type="hidden" id="editId">
+            <div class="form-group">
+                <label>Crime Type</label>
+                <select id="editCrimeType" required>
+                    <option value="Theft">Theft</option>
+                    <option value="Burglary">Burglary</option>
+                    <option value="Assault">Assault</option>
+                    <option value="Robbery">Robbery</option>
+                    <option value="Vandalism">Vandalism</option>
+                    <option value="Fraud">Fraud</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Location</label>
+                <input type="text" id="editLocation" required>
+            </div>
+            <div class="form-group">
+                <label>Date & Time</label>
+                <input type="datetime-local" id="editDateTime" required>
+            </div>
+            <div class="form-group">
+                <label>Status</label>
+                <select id="editStatus" required>
+                    <option value="pending">Pending</option>
+                    <option value="investigating">Investigating</option>
+                    <option value="solved">Solved</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea id="editDescription" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Update Report</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    let crimes = [];
+    let currentUser = null;
+    let caseCounter = 1;
+
+    function showPage(pageId) {
+        document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+        document.getElementById(pageId).classList.add('active');
+
+        if (pageId === 'dashboardPage' || pageId === 'reportsPage') {
+            updateDashboard();
+            renderTable();
+        }
+    }
+
+    function register(event) {
+        event.preventDefault();
+        const name = document.getElementById('regName').value;
+        const email = document.getElementById('regEmail').value;
+        const phone = document.getElementById('regPhone').value;
+        const password = document.getElementById('regPassword').value;
+        const confirmPassword = document.getElementById('regConfirmPassword').value;
+
+        if (password !== confirmPassword) {
+            alert('Passwords do not match!');
+            return;
+        }
+
+        const users = JSON.parse(localStorage.getItem('users') || '[]');
+
+        if (users.find(u => u.email === email)) {
+            alert('User already exists with this email!');
+            return;
+        }
+
+        users.push({ name, email, phone, password });
+        localStorage.setItem('users', JSON.stringify(users));
+
+        alert('Registration successful! Please login.');
+        showPage('loginPage');
+        event.target.reset();
+    }
+
+    function login(event) {
+        event.preventDefault();
+        const email = document.getElementById('loginEmail').value;
+        const password = document.getElementById('loginPassword').value;
+
+        const users = JSON.parse(localStorage.getItem('users') || '[]');
+        const user = users.find(u => u.email === email && u.password === password);
+
+        if (user) {
+            currentUser = user;
+            sessionStorage.setItem('currentUser', JSON.stringify(user));
+            loadCrimes();
+            showPage('dashboardPage');
+            event.target.reset();
+        } else {
+            alert('Invalid email or password!');
+        }
+    }
+
+    function logout() {
+        if (confirm('Are you sure you want to logout?')) {
+            currentUser = null;
+            sessionStorage.removeItem('currentUser');
+            showPage('homePage');
+        }
+    }
+
+    function loadCrimes() {
+        const stored = localStorage.getItem('crimes');
+        if (stored) {
+            crimes = JSON.parse(stored);
+            caseCounter = crimes.length + 1;
+        }
+    }
+
+    function saveCrimes() {
+        localStorage.setItem('crimes', JSON.stringify(crimes));
+    }
+
+    function submitReport(event) {
+        event.preventDefault();
+
+        const crime = {
+            id: caseCounter++,
+            caseId: #CR-2024-${String(caseCounter - 1).padStart(3, '0')},
+        type: document.getElementById('crimeType').value,
+            location: document.getElementById('crimeLocation').value,
+            dateTime: document.getElementById('crimeDateTime').value,
+            description: document.getElementById('crimeDescription').value,
+            reporter: currentUser.name,
+            reporterEmail: currentUser.email,
+            status: 'pending',
+            reportedDate: new Date().toISOString()
+    };
+
+        crimes.push(crime);
+        saveCrimes();
+
+        alert('Crime report submitted successfully! Case ID: ' + crime.caseId);
+        closeModal('reportModal');
+        document.getElementById('crimeForm').reset();
+        updateDashboard();
+        renderTable();
+    }
+
+    function updateDashboard() {
+        const total = crimes.length;
+        const investigating = crimes.filter(c => c.status === 'investigating').length;
+        const solved = crimes.filter(c => c.status === 'solved').length;
+        const pending = crimes.filter(c => c.status === 'pending').length;
+
+        document.getElementById('totalCases').textContent = total;
+        document.getElementById('investigating').textContent = investigating;
+        document.getElementById('solved').textContent = solved;
+        document.getElementById('pending').textContent = pending;
+    }
+
+    function renderTable(filter = null) {
+        const tbody = document.getElementById('crimeTableBody');
+        const reportsTbody = document.getElementById('reportsTableBody');
+
+        let filteredCrimes = crimes;
+        if (filter && filter !== 'all') {
+            filteredCrimes = crimes.filter(c => c.status === filter);
+        }
+
+        const tableHTML = filteredCrimes.map(crime => `
+                <tr>
+                    <td>${crime.caseId}</td>
+                    <td>${crime.type}</td>
+                    <td>${crime.location}</td>
+                    <td>${new Date(crime.dateTime).toLocaleDateString()}</td>
+                    <td><span class="status ${crime.status}">${crime.status.charAt(0).toUpperCase() + crime.status.slice(1)}</span></td>
+                    <td>
+                        <button class="action-btn view" onclick="viewCrime(${crime.id})">View</button>
+                        <button class="action-btn edit" onclick="editCrime(${crime.id})">Edit</button>
+                        <button class="action-btn delete" onclick="deleteCrime(${crime.id})">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+
+        const reportsHTML = filteredCrimes.map(crime => `
+                <tr>
+                    <td>${crime.caseId}</td>
+                    <td>${crime.type}</td>
+                    <td>${crime.location}</td>
+                    <td>${new Date(crime.dateTime).toLocaleDateString()}</td>
+                    <td>${crime.reporter}</td>
+                    <td><span class="status ${crime.status}">${crime.status.charAt(0).toUpperCase() + crime.status.slice(1)}</span></td>
+                    <td>
+                        <button class="action-btn view" onclick="viewCrime(${crime.id})">View</button>
+                        <button class="action-btn edit" onclick="editCrime(${crime.id})">Edit</button>
+                        <button class="action-btn delete" onclick="deleteCrime(${crime.id})">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+
+        if (tbody) tbody.innerHTML = tableHTML;
+        if (reportsTbody) reportsTbody.innerHTML = reportsHTML;
+    }
+
+    function filterByStatus(status) {
+        renderTable(status);
+    }
+
+    function viewCrime(id) {
+        const crime = crimes.find(c => c.id === id);
+        if (!crime) return;
+
+        const content = `
+                <div class="detail-row">
+                    <span class="detail-label">Case ID:</span>
+                    <span class="detail-value">${crime.caseId}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Crime Type:</span>
+                    <span class="detail-value">${crime.type}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Location:</span>
+                    <span class="detail-value">${crime.location}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Date & Time:</span>
+                    <span class="detail-value">${new Date(crime.dateTime).toLocaleString()}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Status:</span>
+                    <span class="detail-value"><span class="status ${crime.status}">${crime.status.charAt(0).toUpperCase() + crime.status.slice(1)}</span></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Reporter:</span>
+                    <span class="detail-value">${crime.reporter}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Description:</span>
+                    <span class="detail-value">${crime.description}</span>
+                </div>
+            `;
+
+        document.getElementById('viewContent').innerHTML = content;
+        openModal('viewModal');
+    }
+
+    function editCrime(id) {
+        const crime = crimes.find(c => c.id === id);
+        if (!crime) return;
+
+        document.getElementById('editId').value = crime.id;
+        document.getElementById('editCrimeType').value = crime.type;
+        document.getElementById('editLocation').value = crime.location;
+        document.getElementById('editDateTime').value = crime.dateTime;
+        document.getElementById('editStatus').value = crime.status;
+        document.getElementById('editDescription').value = crime.description;
+
+        openModal('editModal');
+    }
+
+    function updateReport(event) {
+        event.preventDefault();
+
+        const id = parseInt(document.getElementById('editId').value);
+        const crimeIndex = crimes.findIndex(c => c.id === id);
+
+        if (crimeIndex !== -1) {
+            crimes[crimeIndex].type = document.getElementById('editCrimeType').value;
+            crimes[crimeIndex].location = document.getElementById('editLocation').value;
+            crimes[crimeIndex].dateTime = document.getElementById('editDateTime').value;
+            crimes[crimeIndex].status = document.getElementById('editStatus').value;
+            crimes[crimeIndex].description = document.getElementById('editDescription').value;
+
+            saveCrimes();
+            alert('Crime report updated successfully!');
+            closeModal('editModal');
+            updateDashboard();
+            renderTable();
+        }
+    }
+
+    function deleteCrime(id) {
+        if (confirm('Are you sure you want to delete this crime report?')) {
+            crimes = crimes.filter(c => c.id !== id);
+            saveCrimes();
+            alert('Crime report deleted successfully!');
+            updateDashboard();
+            renderTable();
+        }
+    }
+
+    function searchTable() {
+        const input = document.getElementById('searchInput').value.toLowerCase();
+        const filteredCrimes = crimes.filter(crime =>
+            crime.caseId.toLowerCase().includes(input) ||
+            crime.type.toLowerCase().includes(input) ||
+            crime.location.toLowerCase().includes(input) ||
+            crime.status.toLowerCase().includes(input)
+        );
+
+        const tbody = document.getElementById('crimeTableBody');
+        const tableHTML = filteredCrimes.map(crime => `
+                <tr>
+                    <td>${crime.caseId}</td>
+                    <td>${crime.type}</td>
+                    <td>${crime.location}</td>
+                    <td>${new Date(crime.dateTime).toLocaleDateString()}</td>
+                    <td><span class="status ${crime.status}">${crime.status.charAt(0).toUpperCase() + crime.status.slice(1)}</span></td>
+                    <td>
+                        <button class="action-btn view" onclick="viewCrime(${crime.id})">View</button>
+                        <button class="action-btn edit" onclick="editCrime(${crime.id})">Edit</button>
+                        <button class="action-btn delete" onclick="deleteCrime(${crime.id})">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+
+        tbody.innerHTML = tableHTML;
+    }
+
+    function openModal(modalId) {
+        document.getElementById(modalId).classList.add('active');
+    }
+
+    function closeModal(modalId) {
+        document.getElementById(modalId).classList.remove('active');
+    }
+
+    window.onclick = function(event) {
+        if (event.target.classList.contains('modal')) {
+            event.target.classList.remove('active');
+        }
+    }
+
+    // Check for existing session on page load
+    window.onload = function() {
+        const savedUser = sessionStorage.getItem('currentUser');
+        if (savedUser) {
+            currentUser = JSON.parse(savedUser);
+            loadCrimes();
+            showPage('dashboardPage');
+        }
+    }
+</script>
+</body>
+</html>

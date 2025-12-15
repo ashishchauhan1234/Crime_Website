@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crime Information Management System</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css"></link>
+    <link rel="stylesheet" href="CSS/style.css">
+</head>
+<body>
+<div class="container">
+    <!-- Home Page -->
+    <div id="homePage" class="page active">
+        <div class="auth-container">
+            <div class="auth-box">
+                <h2>🚔 Crime Information Management System</h2>
+                <p style="text-align: center; color: #666; margin-bottom: 30px;">
+                    Welcome to the Crime Information Management System. Please login or register to continue.
+                </p>
+                <button class="btn btn-primary" onclick="showPage('loginPage')" style="margin-bottom: 15px;">Login
+                </button>
+                <button class="btn btn-secondary" onclick="showPage('registerPage')"
+                        style="width: 100%; padding: 15px;">Register
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Page -->
+    <div id="registerPage" class="page">
+        <div class="auth-container">
+            <div class="auth-box">
+                <h2>Create Account</h2>
+                <form onsubmit="register(event)">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="regName" placeholder="Enter your full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="regEmail" placeholder="Enter your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="tel" id="regPhone" placeholder="Enter your phone number" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="regPassword" placeholder="Create a password" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Confirm Password</label>
+                        <input type="password" id="regConfirmPassword" placeholder="Confirm your password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Register</button>
+                </form>
+                <div class="auth-link">
+                    Already have an account? <a href="#" onclick="showPage('loginPage'); return false;">Login here</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Page -->
+    <div id="loginPage" class="page">
+        <div class="auth-container">
+            <div class="auth-box">
+                <h2>Login</h2>
+                <form onsubmit="login(event)">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="loginEmail" placeholder="Enter your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="loginPassword" placeholder="Enter your password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Login</button>
+                </form>
+                <div class="auth-link">
+                    Don't have an account? <a href="#" onclick="showPage('registerPage'); return false;">Register
+                    here</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Page -->
+    <div id="dashboardPage" class="page">
+        <header>
+            <div class="header-content">
+                <h1>🚔 CIMS Dashboard</h1>
+                <div class="nav-buttons">
+                    <button class="btn btn-primary" onclick="openModal('reportModal')">+ Report Crime</button>
+                    <button class="btn btn-secondary" onclick="showPage('dashboardPage')">Dashboard</button>
+                    <button class="btn btn-secondary" onclick="showPage('reportsPage')">Reports</button>
+                    <button class="btn btn-secondary" onclick="logout()">Logout</button>
+                </div>
+            </div>
+        </header>
+
+        <div class="dashboard">
+            <div class="card" onclick="filterByStatus('all')">
+                <div class="card-icon red">⚠</div>
+                <h3>Total Cases</h3>
+                <div class="card-number" id="totalCases">0</div>
+                <p>Registered this month</p>
+            </div>
+            <div class="card" onclick="filterByStatus('investigating')">
+                <div class="card-icon blue">🔍</div>
+                <h3>Under Investigation</h3>
+                <div class="card-number" id="investigating">0</div>
+                <p>Active cases</p>
+            </div>
+            <div class="card" onclick="filterByStatus('solved')">
+                <div class="card-icon green">✓</div>
+                <h3>Solved Cases</h3>
+                <div class="card-number" id="solved">0</div>
+                <p>Successfully resolved</p>
+            </div>
+            <div class="card" onclick="filterByStatus('pending')">
+                <div class="card-icon orange">⏳</div>
+                <h3>Pending</h3>
+                <div class="card-number" id="pending">0</div>
+                <p>Awaiting assignment</p>
+            </div>
+        </div>
+
+        <div class="main-section">
+            <div class="section-header">
+                <h2>Recent Crime Reports</h2>
+                <div class="search-bar">
+                    <input type="text" id="searchInput" placeholder="Search by case ID, type, or location..."
+                           onkeyup="searchTable()">
+                    <button class="btn btn-primary" onclick="searchTable()">Search</button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table id="crimeTable">
+                    <thead>
+                    <tr>
+                        <th>Case ID</th>
+                        <th>Crime Type</th>
+                        <th>Location</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody id="crimeTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reports Page -->
+    <div id="reportsPage" class="page">
+        <header>
+            <div class="header-content">
+                <h1>🚔 Crime Reports</h1>
+                <div class="nav-buttons">
+                    <button class="btn btn-primary" onclick="openModal('reportModal')">+ Report Crime</button>
+                    <button class="btn btn-secondary" onclick="showPage('dashboardPage')">Dashboard</button>
+                    <button class="btn btn-secondary" onclick="showPage('reportsPage')">Reports</button>
+                    <button class="btn btn-secondary" onclick="logout()">Logout</button>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-section">
+            <h2 style="margin-bottom: 20px;">All Crime Reports</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Case ID</th>
+                        <th>Crime Type</th>
+                        <th>Location</th>
+                        <th>Date</th>
+                        <th>Reporter</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody id="reportsTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Report Crime Modal -->
+<div class="modal" id="reportModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Report New Crime</h2>
+            <span class="close-btn" onclick="closeModal('reportModal')">&times;</span>
+        </div>
+        <form id="crimeForm" onsubmit="submitReport(event)">
+            <div class="form-group">
+                <label>Crime Type</label>
+                <select id="crimeType" required>
+                    <option value="">Select Crime Type</option>
+                    <option value="Theft">Theft</option>
+                    <option value="Burglary">Burglary</option>
+                    <option value="Assault">Assault</option>
+                    <option value="Robbery">Robbery</option>
+                    <option value="Vandalism">Vandalism</option>
+                    <option value="Fraud">Fraud</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Location</label>
+                <input type="text" id="crimeLocation" placeholder="Enter location" required>
+            </div>
+            <div class="form-group">
+                <label>Date & Time</label>
+                <input type="datetime-local" id="crimeDateTime" required>
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea id="crimeDescription" placeholder="Provide detailed description of the incident..."
+                          required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Submit Report</button>
+        </form>
+    </div>
+</div>
+
+<!-- View Crime Modal -->
+<div class="modal" id="viewModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Crime Details</h2>
+            <span class="close-btn" onclick="closeModal('viewModal')">&times;</span>
+        </div>
+        <div id="viewContent"></div>
+        <hr>
+
+        <h5>Evidence</h5>
+        <input type="file" id="evidenceFile">
+        <button class="btn btn-primary btn-sm" onclick="uploadEvidence()">Upload</button>
+
+        <ul id="evidenceList"></ul>
+    </div>
+</div>
+
+<!-- Edit Crime Modal -->
+<div class="modal" id="editModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Edit Crime Report</h2>
+            <span class="close-btn" onclick="closeModal('editModal')">&times;</span>
+        </div>
+        <form id="editForm" onsubmit="updateReport(event)">
+            <input type="hidden" id="editId">
+            <div class="form-group">
+                <label>Crime Type</label>
+                <select id="editCrimeType" required>
+                    <option value="Theft">Theft</option>
+                    <option value="Burglary">Burglary</option>
+                    <option value="Assault">Assault</option>
+                    <option value="Robbery">Robbery</option>
+                    <option value="Vandalism">Vandalism</option>
+                    <option value="Fraud">Fraud</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Location</label>
+                <input type="text" id="editLocation" required>
+            </div>
+            <div class="form-group">
+                <label>Date & Time</label>
+                <input type="datetime-local" id="editDateTime" required>
+            </div>
+            <div class="form-group">
+                <label>Status</label>
+                <select id="editStatus" required>
+                    <option value="pending">Pending</option>
+                    <option value="investigating">Investigating</option>
+                    <option value="solved">Solved</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea id="editDescription" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Update Report</button>
+        </form>
+    </div>
+</div>
+<script src="JS/script3.js"></script>
+</body>
+</html>
